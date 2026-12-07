@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 环境变量与密钥
+.env
+*.local
+
+# 数据库与运行时数据
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+data/
+uploads/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 工作区内部记忆（非项目内容）
+.workbuddy/
