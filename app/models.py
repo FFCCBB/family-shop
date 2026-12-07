@@ -10,7 +10,17 @@ SQLModel 小抄（第一次读可能陌生）：
     是为了让"新建时还没 id"和"从数据库读出来有 id"都能用同一个类
 """
 
-from datetime import datetime
+from datetime import datetime, timezone
+
+
+def utc_now() -> datetime:
+    """统一的当前时间工厂。
+
+    新版 SQLModel/SQLAlchemy 要求 datetime 必须带时区信息，
+    用 datetime.now() 会报 "Datetime values must have timezone information"。
+    存 UTC、显示时再转本地时区，是后端通用做法。
+    """
+    return datetime.now(timezone.utc)
 from decimal import Decimal
 from enum import Enum
 from typing import Optional
@@ -61,7 +71,7 @@ class Member(SQLModel, table=True):
     name: str = Field(index=True)          # 显示名，比如"妈""我"
     pin_hash: Optional[str] = None
     preference: Optional[str] = None       # 长期画像，Agent 层用
-    created_at: datetime = Field(default_factory=datetime.now)
+    created_at: datetime = Field(default_factory=utc_now)
 
     # 反向关系：一个人可以提多个需求、认领多个需求、垫付多笔钱
     proposed_wishes: list["Wish"] = Relationship(
@@ -92,8 +102,8 @@ class Wish(SQLModel, table=True):
     proposer_id: int = Field(foreign_key="member.id")
     claimer_id: Optional[int] = Field(default=None, foreign_key="member.id")
 
-    created_at: datetime = Field(default_factory=datetime.now)
-    updated_at: datetime = Field(default_factory=datetime.now)
+    created_at: datetime = Field(default_factory=utc_now)
+    updated_at: datetime = Field(default_factory=utc_now)
 
     # 关系。两个外键都指向 Member，必须显式告诉 SQLModel 用哪个键，
     # 否则它会报"无法确定连接条件"——这是 SQLModel 多外键的经典坑。
@@ -125,7 +135,7 @@ class Expense(SQLModel, table=True):
     payer_id: int = Field(foreign_key="member.id")
     amount: Decimal
     note: Optional[str] = None
-    created_at: datetime = Field(default_factory=datetime.now)
+    created_at: datetime = Field(default_factory=utc_now)
 
     wish: Wish = Relationship(back_populates="expenses")
     payer: Member = Relationship(back_populates="paid_expenses")
@@ -143,4 +153,4 @@ class Settlement(SQLModel, table=True):
     to_id: int = Field(foreign_key="member.id")
     amount: Decimal
     note: Optional[str] = None
-    created_at: datetime = Field(default_factory=datetime.now)
+    created_at: datetime = Field(default_factory=utc_now)

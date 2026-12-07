@@ -37,7 +37,17 @@ py -3.12 -m venv .venv
 
 # 跑测试
 .venv/Scripts/python.exe -m pytest tests/ -v
+
+# 填充模拟数据（幂等，重复跑不会重复插入）
+.venv/Scripts/python.exe -m app.seed
 ```
+
+填充后打开 `/docs`，在「临时-数据观察」分类下可以点接口看数据：
+- `/demo/overview` — 各表条数
+- `/demo/wishes` — 需求清单（覆盖 5 种状态）
+- `/demo/expenses` — 垫付记录
+
+这套接口是练手期的观察窗口，Phase 1 正式 CRUD 上线后会删除。
 
 默认只监听 `127.0.0.1`。家里人从手机访问才改成 `0.0.0.0`，且务必只在内网使用。
 

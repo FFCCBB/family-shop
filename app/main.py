@@ -14,6 +14,7 @@ from fastapi import FastAPI
 
 from app.config import settings
 from app.db import init_db
+from app.routers import demo
 
 # 显式导入模型：SQLModel 靠"类被定义"来注册到 metadata，
 # 如果只等 init_db() 里导入，那么在 lifespan 执行前 metadata 是空的，
@@ -52,6 +53,9 @@ def health():
     """健康检查接口。将来部署到手机上时，用它确认服务起来没有。"""
     return {"status": "ok"}
 
+
+# 临时观察接口：Phase 1 正式 CRUD 上线后删除
+app.include_router(demo.router)
 
 # Phase 1 会在这里挂载路由：
 #   app.include_router(wishes.router, prefix="/wishes", tags=["需求"])
